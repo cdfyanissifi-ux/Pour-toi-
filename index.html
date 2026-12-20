@@ -1074,7 +1074,7 @@ button{
 }
     
 
-/* téléphone : le message et page d'emojis, l'une après l'autre */
+/* téléphone : le message puis la page d'emojis, l'une après l'autre */
 .pgE{
   position:absolute;
   left:var(--W);
@@ -1138,9 +1138,9 @@ button{
     <div class="bg"></div>
     <div id="emoji-bg"></div>
     <div id="ui"></div>
-    <!-- 🎵 1er Musique -->
+    <!-- 1er Musique -->
     <audio id="au" loop preload="auto"><source src="HAPPY.mp3" type="audio/mpeg" /></audio>
-    <!-- 🎵 2e MUSIQUE -->
+    <!-- 2e Musique -->
     <audio id="au2" loop preload="auto"><source src="in_love.mp3" type="audio/mpeg" /></audio>
     <button id="mute" title="Son">🔊</button>
     <div id="overlay">
@@ -1665,26 +1665,28 @@ async function turn(a, b, back) {
     busy = 0;
   }
 }
-async function openCard() {
+/* carte : ouvre (back=false) ou referme (back=true) la couverture */
+async function flipCover(back) {
   if (busy) return;
   busy = 1;
   const cd = $("#cd"),
-    cov = $(".cov");
+    set = (open) => cd.classList.toggle("open", open);
   try {
-    if (reduceMotion || !cov.animate) {
-      cd.classList.add("open");
+    if (reduceMotion || !cd.animate) {
+      set(!back);
       return;
     }
-    const r = cov.getBoundingClientRect(),
-      sh = makeSheet($(".cf"), $(".cb"), r.width, r.height, true);
+    const r = cd.getBoundingClientRect(),
+      sh = makeSheet($(".cf"), $(".cb"), r.width / 2, r.height, true);
     cd.appendChild(sh);
-    cd.classList.add("lift", "open");
+    cd.classList.add("lift");
+    set(!back);
     document.body.classList.add("flipping");
-    await play(sh, false, 2200, true);
+    await play(sh, back, 2200, true);
     cd.classList.remove("lift");
     sh.remove();
   } catch (e) {
-    cd.classList.add("open");
+    set(!back);
     cd.classList.remove("lift");
   } finally {
     document.body.classList.remove("flipping");
@@ -1698,35 +1700,50 @@ $("#gift").onclick = () => {
   } catch (e) {}
   turn("#p1", "#p2", 0);
 };
-$("#b2").onclick = () => turn("#p1", "#p2", 1);
+/* retour : message <- page d'emojis, carte fermée <- message, gâteau <- carte fermée */
+$("#b2").onclick = async () => {
+  const cd = $("#cd");
+  if (busy) return;
+  if (cd.classList.contains("page2")) {
+    await flipMessage(true);
+  } else if (cd.classList.contains("open")) {
+    await flipCover(true);
+    $("#op").style.display = "";
+    $("#nx").classList.remove("on");
+  } else {
+    turn("#p1", "#p2", 1);
+  }
+};
 $("#op").onclick = async () => {
-  await openCard();
+  await flipCover(false);
   $("#op").style.display = "none";
   await wait(600);
   $("#nx").classList.add("on");
 };
 /* téléphone : tourne la page du message pour découvrir la page d'emojis */
-async function turnMessage() {
+async function flipMessage(back) {
   if (busy) return;
   busy = 1;
   const cd = $("#cd"),
-    pg = $(".pgR");
+    pg = $(".pgR"),
+    set = (on) => cd.classList.toggle("page2", on);
   try {
     if (reduceMotion || !pg.animate) {
-      cd.classList.add("page2");
+      set(!back);
       return;
     }
-    const r = pg.getBoundingClientRect(),
-      sh = makeSheet(pg, $(".cb"), r.width, r.height, true);
+    const r = cd.getBoundingClientRect(),
+      sh = makeSheet(pg, $(".cb"), r.width / 2, r.height, true);
     cd.appendChild(sh);
     cd.classList.add("lift2");
+    if (back) set(false);
     document.body.classList.add("flipping");
-    await play(sh, false, 2200, true);
-    cd.classList.add("page2");
+    await play(sh, back, 2200, true);
+    if (!back) set(true);
     cd.classList.remove("lift2");
     sh.remove();
   } catch (e) {
-    cd.classList.add("page2");
+    set(!back);
     cd.classList.remove("lift2");
   } finally {
     document.body.classList.remove("flipping");
@@ -1737,7 +1754,7 @@ async function turnMessage() {
 $("#nx").onclick = async () => {
   const cd = $("#cd");
   if (matchMedia("(max-width:760px)").matches && !cd.classList.contains("page2")) {
-    await turnMessage();
+    await flipMessage(false);
     return;
   }
   turn("#p2", "#p3", 0);
