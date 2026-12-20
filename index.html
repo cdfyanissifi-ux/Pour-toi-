@@ -808,7 +808,7 @@ body{
   transform:rotateY(-180deg);
 }
 
-/* gâteau */
+/* gâteau plus réaliste */
 .cake{
   --w:min(320px,76vw,calc(var(--vh)*34));
 }
@@ -1103,15 +1103,44 @@ button{
     display:none;
   }
 }
+
+/* copies des feuilles pendant le tour : on retire tout ce qui est lourd (ombres floues, 3D, filtres) */
+.sheet *{
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.cl .cardw{
+  perspective:none;
+}
+.cl .cov{
+  transform-style:flat;
+}
+.cl .cd .cb{
+  display:none;
+}
+.cl .cd.open .cb{
+  display:flex;
+  transform:none;
+  backface-visibility:visible;
+}
+.cl .cd.open .cf{
+  display:none;
+}
+.cl .cd.open .cov{
+  transform:translateX(calc(var(--W)*-1));
+}
 </style>
   </head>
   <body>
     <div class="bg"></div>
     <div id="emoji-bg"></div>
     <div id="ui"></div>
-    <!-- 🎵 1er Musique-->
+    <!-- 🎵 1er Musique -->
     <audio id="au" loop preload="auto"><source src="HAPPY.mp3" type="audio/mpeg" /></audio>
-    <!-- 🎵 2e Musique -->
+    <!-- 🎵 2e MUSIQUE -->
     <audio id="au2" loop preload="auto"><source src="in_love.mp3" type="audio/mpeg" /></audio>
     <button id="mute" title="Son">🔊</button>
     <div id="overlay">
